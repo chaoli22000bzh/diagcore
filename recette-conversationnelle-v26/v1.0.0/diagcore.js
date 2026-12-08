@@ -383,7 +383,7 @@
   function mountWorkflow(root,scenario,options){
     if(!root)throw Error('DiagCore : conteneur introuvable');
     const opts=options||{};
-    const core=createWorkflow(scenario,{onComplete:detail=>{if(typeof opts.onComplete==='function')opts.onComplete(detail);root.dispatchEvent(new CustomEvent('diagcore:complete',{bubbles:true,detail}));}});
+    const core=opts.workflow||createWorkflow(scenario,{onComplete:detail=>{if(typeof opts.onComplete==='function')opts.onComplete(detail);root.dispatchEvent(new CustomEvent('diagcore:complete',{bubbles:true,detail}));}});
     root.classList.add('diagcore','diagcore--vertical');
     if(opts.theme==='light'||opts.theme==='dark')root.dataset.diagcoreTheme=opts.theme;
     root.replaceChildren();
@@ -429,7 +429,7 @@
       }
       if(state.hint)next.append(el('p','diagcore__hint',state.hint));
     });
-    return Object.freeze({...core,destroy:()=>{unsub();core.destroy();root.replaceChildren();}});
+    return Object.freeze({...core,destroy:()=>{unsub();if(!opts.workflow)core.destroy();root.replaceChildren();}});
   }
   global.DiagCore=Object.freeze({version:'1.4.0-v26.1',mount,createWorkflow});
 })(window);
