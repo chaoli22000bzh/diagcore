@@ -20,7 +20,7 @@ function render(t){
   const terminal=by('terminal-output'),text=cmds.length?cmds.map(x=>observation(x.observation)).join('\n\n'):'Microsoft Windows\n\n'+device.name+'\n\nC:\\Users\\'+(server?'Administrateur':'Technicien')+'>';
   if(terminal.textContent!==text){terminal.textContent=text;terminal.scrollTop=terminal.scrollHeight;}
   const serviceLog=by('service-output');const log=services.length?services.map(x=>observation(x.observation)).join('\n\n'):'Aucune action effectuée.';if(serviceLog.textContent!==log){serviceLog.textContent=log;serviceLog.scrollTop=serviceLog.scrollHeight;}
-  by('service-status').textContent=services.length?(t.service?'En cours d’exécution':'Arrêté'):'État non consulté';
+  by('service-status').textContent=services.some(x=>x.executed&&['État du service DHCP','Démarrer le service DHCP','Arrêter le service DHCP'].includes(x.title))?(t.service?'En cours d’exécution':'Arrêté'):'État non consulté';
   for(const b of document.querySelectorAll('[data-command],[data-service],#command,#command-form button,#connect,#disconnect'))b.disabled=t.pending;
   by('capture').disabled=t.pending;by('restore').disabled=t.pending||!checkpoint;by('reset').disabled=t.pending;
   const d=t.diagnostic;by('diag-phase').textContent=d.phase==='finished'?'Terminé':d.phase==='work'?'Intervention / vérification':d.phase==='hypotheses'?'Hypothèse':'Contrôles';
@@ -49,7 +49,7 @@ by('disconnect').onclick=()=>session.disconnectDevice(session.getTechnical().sel
 for(const b of document.querySelectorAll('[data-app]'))b.onclick=()=>{const t=session.getTechnical();if(b.dataset.app==='services'&&t.selected!=='srv-dhcp')return;apps[t.selected]=b.dataset.app;render(t);};
 for(const b of document.querySelectorAll('[data-command]'))b.onclick=()=>command(b.dataset.command);
 by('command-form').onsubmit=e=>{e.preventDefault();command(by('command').value);};
-for(const b of document.querySelectorAll('[data-service]'))b.onclick=()=>session.runTool(session.getTechnical().selected,b.dataset.service);
+for(const b of document.querySelectorAll('[data-service]'))b.onclick=()=>session.runTool('srv-dhcp',b.dataset.service);
 by('capture').onclick=()=>{try{checkpoint=session.checkpoint();by('restore').disabled=false;status('État capturé en mémoire.');}catch(e){status(e.message);}};
 by('restore').onclick=()=>{try{if(checkpoint){mount(checkpoint);status('État restauré sans rejouer les opérations.');}}catch(e){status('Restauration refusée : '+e.message);}};
 by('reset').onclick=()=>{mount();status(checkpoint?'Nouvelle séance. La capture précédente reste disponible.':'Nouvelle séance.');};

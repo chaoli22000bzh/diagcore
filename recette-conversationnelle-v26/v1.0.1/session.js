@@ -9,7 +9,8 @@ function createSession(saved){
   if(!tech||typeof tech.service!=='boolean'||typeof tech.lease!=='boolean'||!Number.isInteger(tech.revision)||tech.revision<0||!(tech.probeRevision===null||(Number.isInteger(tech.probeRevision)&&tech.probeRevision>=0&&tech.probeRevision<=tech.revision)))throw Error('État technique incompatible.');
   const devices=Object.freeze([{id:'pc01',name:'PC01',role:'Poste de Sophie',group:0},{id:'srv-dhcp',name:'SRV-DHCP',role:'Serveur DHCP',group:1}]);
   let selected=saved?saved.remote?.selected:'pc01';
-  const connected=new Set(saved?saved.remote?.connected:[]);
+  if(saved&&(!Array.isArray(saved.remote?.connected)||new Set(saved.remote.connected).size!==saved.remote.connected.length))throw Error('Sessions distantes incompatibles.');
+  const connected=new Set(saved?saved.remote.connected:[]);
   if(!devices.some(d=>d.id===selected)||[...connected].some(id=>!devices.some(d=>d.id===id)))throw Error('Contexte distant incompatible.');
   let sequence=saved?saved.sequence:0;
   if(!Number.isInteger(sequence)||sequence<0)throw Error('Séquence invalide.');
@@ -123,7 +124,8 @@ function createSession(saved){
     }finally{toolPending=false;publish();}
   }
   function runCommand(deviceId,command){
-    const id={'ipconfig':'ip','ipconfig /all':'ip','ipconfig /renew':'renew','ping 192.168.1.1':'ping'}[String(command).trim().toLowerCase().replace(/\s+/g,' ')];
+    const commands={'ipconfig':'ip','ipconfig /all':'ip','ipconfig /renew':'renew','ping 192.168.1.1':'ping'},key=String(command).trim().toLowerCase().replace(/\s+/g,' ');
+    const id=Object.hasOwn(commands,key)?commands[key]:null;
     return id?runTool(deviceId,id):false;
   }
   return Object.freeze({diag,chat,scenario,chatScenario,source,runTool,runCommand,selectDevice,connectDevice,disconnectDevice,
