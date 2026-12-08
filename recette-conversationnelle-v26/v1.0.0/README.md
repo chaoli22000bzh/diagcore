@@ -10,3 +10,5 @@ Prototype V26 indépendant, soumis à recette humaine. Les fichiers v1.3 histori
 - Les modes historiques arbre et vertical ancien restent accessibles par l'API candidate ; la nouvelle interface ne cible que le parcours multi-interventions.
 
 Aucune intégration ni fusion ; aucune réussite Chromium/Firefox/smartphone annoncée avant recette.
+
+La suite tests.html inclut également une vérification DOM de l'envoi direct, des observations techniques, de la bascule et de la reprise. La suite historique reste disponible à côté du banc.

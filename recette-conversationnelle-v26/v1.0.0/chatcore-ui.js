@@ -10,6 +10,7 @@
    root.classList.add('chatcore');
    root.innerHTML='<div class="cc-head"><span class="cc-avatar" aria-hidden="true"></span><div><strong class="cc-person"></strong><small>Conversation de support</small></div></div><div class="cc-history" role="log" aria-live="polite" aria-relevant="additions"></div><div class="cc-compose"><strong>Quel message veux-tu envoyer ?</strong><div class="cc-choices" role="group" aria-label="Messages à envoyer directement"></div><p class="cc-hint" aria-live="polite">Clique sur une phrase pour envoyer le message.</p></div>';
    root.querySelector('.cc-person').textContent=client;
+   if(options.source)root.querySelector('.cc-compose > strong').textContent='Que souhaites-tu faire ?';
    root.querySelector('.cc-avatar').textContent=client.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
    const historyHost=root.querySelector('.cc-history'),choiceHost=root.querySelector('.cc-choices'),hint=root.querySelector('.cc-hint');
    const reducedMotion=!!(global.matchMedia&&global.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -43,7 +44,7 @@
    }
    function renderChoices(){
      choiceHost.replaceChildren();
-     hint.textContent='Clique sur une phrase pour envoyer le message.';
+     hint.textContent=options.source?'Choisis un message ou une action de diagnostic.':'Clique sur une phrase pour envoyer le message.';
      let category=null;
      chat.available().forEach(item=>{
        if(item.category&&item.category!==category){category=item.category;const heading=document.createElement('strong');heading.className='cc-category';heading.textContent=category;choiceHost.append(heading);}
@@ -114,9 +115,9 @@
    const unsubscribe=chat.subscribe(show);
    return Object.freeze({
      chat,
-     restart:()=>{cancelTyping();chat.restart();},
-     notify:event=>chat.notify(event),
-     setFacts:patch=>chat.setFacts(patch),
+     restart:()=>{cancelTyping();return chat.restart?.();},
+     notify:event=>chat.notify?.(event),
+     setFacts:patch=>chat.setFacts?.(patch),
      setTypingSpeed:value=>{if(value!=='slow'&&value!=='normal'&&value!=='fast'&&!(typeof value==='number'&&Number.isFinite(value)))throw Error('ChatCore UI : vitesse invalide');typingSpeed=value;return typingSpeed;},
      destroy:()=>{destroyed=true;cancelTyping();unsubscribe();root.replaceChildren();root.classList.remove('chatcore');}
    });

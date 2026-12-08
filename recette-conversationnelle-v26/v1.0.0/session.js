@@ -32,7 +32,7 @@ function createSession(saved){
       {label:'Le DNS est en panne',correct:false,feedback:'Une adresse APIPA indique d’abord un problème DHCP.'}],
     interventions:[
       {id:'renew',label:'Renouveler le bail',subtitle:'ipconfig /renew',execute:renew},
-      {id:'start',label:'Démarrer le service DHCP',execute:async()=>{await new Promise(r=>setTimeout(r,250));return setService(true);}},
+      {id:'start',label:'Démarrer le service DHCP',execute:async()=>{await new Promise(r=>setTimeout(r,250));const output=setService(true);queueMicrotask(()=>publish());return output;}},
       {id:'stop',label:'Arrêter le service DHCP',execute:()=>setService(false)},
       {id:'refused',label:'Essayer une action refusée',execute:refused}],
     canClose:({revision,verifications})=>{
@@ -65,7 +65,7 @@ function createSession(saved){
   }
   if(saved&&Object.keys(counts).some(k=>counts[k]!==initial[k].length))throw Error('Historique incomplet.');
   const listeners=new Set(),techListeners=new Set();let destroyed=false,updating=false,dirty=false;
-  function collect(){const h=histories();for(const origin of ['conversation','diagnostic','tools'])while(counts[origin]<h[origin].length)order.push({origin,index:counts[origin]++});}
+  function collect(){const h=histories();for(const origin of ['conversation','diagnostic','tools']){if(counts[origin]>h[origin].length){for(let i=order.length-1;i>=0;i--)if(order[i].origin===origin)order.splice(i,1);counts[origin]=0;}while(counts[origin]<h[origin].length)order.push({origin,index:counts[origin]++});}}
   function history(){const h=histories();return order.map(({origin,index})=>{const x=h[origin][index];return origin==='conversation'?x:{role:'technical',id:origin+':'+index,text:(origin==='tools'?'Outil : ':'Diagnostic : ')+x.title,observation:x.observation,style:x.style};});}
   const snapshot=()=>({history:history(),resetKey:diag.getGeneration()});
   const technicalSnapshot=()=>({...tech,history:copy(toolHistory),pending:diag.getState().pending});

@@ -3,7 +3,7 @@
   'use strict';
   let generationCounter=0;
   function mount(container, nodes, options){
-    if(options&&options.mode==='vertical')return Array.isArray(nodes&&nodes.interventions)&&nodes.interventions.length?mountWorkflow(typeof container==='string'?document.querySelector(container):container,nodes,options):mountVertical(container,nodes,options);
+    if(options&&options.mode==='vertical')return Array.isArray(nodes&&nodes.interventions)?mountWorkflow(typeof container==='string'?document.querySelector(container):container,nodes,options):mountVertical(container,nodes,options);
     const root=typeof container==='string'?document.querySelector(container):container;
     if(!root) throw new Error('DiagCore : conteneur introuvable');
     if(!nodes||typeof nodes!=='object'||!nodes.start) throw new Error('DiagCore : scénario sans nœud start');
