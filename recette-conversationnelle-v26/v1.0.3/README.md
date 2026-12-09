@@ -1,0 +1,5 @@
+# Banc DiagCore conversationnel V1.0.3
+
+Correction ciblée V1.0.2 : TeamViewer V1 exclusivement pour PC01 avec autorisation et codes de Sophie ; serveur SRV-DHCP par une imitation de la fenêtre Windows Connexion Bureau à distance (RDS), compte professionnel fictif indépendant du dialogue. Compte de recette consultable dans un volet replié à gauche. Aucun vrai secret et aucune connexion RDP réelle. Vérification du nom d'utilisateur et du mot de passe dans le modèle de banc. Aucune saisie du mot de passe conservée dans le checkpoint. Autorisation TeamViewer non transférable au serveur et RDS non applicable au PC. Sessions ouvertes conservées lors des bascules et de la reprise du checkpoint V1.0.3 ; les captures antérieures sont refusées. 
+
+Disposition V1.0.2, moteurs DiagCore et ChatCore, composant TeamViewer historique, applications du bureau de démonstration inchangés. L'intégration native de ces composants demeure réservée au spécialiste R2D3. Aucun raccordement à C2/R2D3, aucune PR, aucune fusion.
