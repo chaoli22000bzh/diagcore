@@ -21,6 +21,36 @@ const tests=[
  ['Concurrence, versions et copies indépendantes',async()=>{const a=mk(),b=mk();select(a,'pc01');const pending=a.runTool('pc01','ip');assert(!a.selectDevice('srv-dhcp'),'Bascule pendant commande');let blocked=false;try{a.checkpoint();}catch{blocked=true;}assert(blocked,'Capture pendant attente');await pending;select(a,'srv-dhcp');await a.runTool('srv-dhcp','start');assert(!b.getTechnical().service,'Copies liées');const raw=a.checkpoint();raw.scenarioVersion='1.0.1';let rejected=false;try{DiagConversationDemo.createSession(raw);}catch{rejected=true;}assert(rejected,'Version inconnue acceptée');a.destroy();b.destroy();}]
 ];
 if(typeof document!=='undefined'&&typeof ChatCoreUI!=='undefined')tests.push(['DOM ChatCore : aucune commande ou résultat dans la conversation',async()=>{const host=document.createElement('div');document.body.append(host);const s=mk();let ui;try{ui=ChatCoreUI.mount(host,s.chatScenario,{source:s.source});const q=[...host.querySelectorAll('.cc-choice')].find(x=>x.textContent.includes('Depuis quand'));q.click();const skip=host.querySelector('.cc-skip');if(!skip.hidden)skip.click();s.source.send('access');s.source.send('access-server');if(!skip.hidden)skip.click();const text=host.querySelector('.cc-history').textContent;await enterWork(s);await repair(s);await s.runTool('pc01','ip');assert(host.querySelector('.cc-history').textContent===text,'Historique contaminé');assert(!host.querySelector('.cc-technical'),'Bloc technique dans la conversation');assert(![...host.querySelectorAll('.cc-choice')].some(b=>/ipconfig|DHCP|hypothèse/i.test(b.textContent)),'Commande ou hypothèse à droite');}finally{ui?.destroy();s.destroy();host.remove();}}]);
+
+if(typeof document!=='undefined'&&typeof TeamViewerHost!=='undefined')tests.push(['TeamViewer en iframe : refus, saisie, origine et changement de cible',async()=>{
+ const s=mk(),host=document.createElement('div');document.body.append(host);
+ const adapter=TeamViewerHost.create({host,getSession:()=>s}),un=s.subscribeTechnical(adapter.update);
+ const wait=async(test,label)=>{for(let i=0;i<100;i++){if(test())return;await new Promise(r=>setTimeout(r,25));}throw Error(label);};
+ const frame=()=>host.querySelector('iframe'),doc=()=>frame()?.contentDocument;
+ const locked=()=>doc()?.getElementById('partner')?.disabled===true,enabled=()=>doc()?.getElementById('partner')?.disabled===false;
+ const event=(source,origin=location.origin)=>window.dispatchEvent(new MessageEvent('message',{source,origin,data:{type:'teamviewer:connected'}}));
+ try{
+  await wait(locked,'TeamViewer non chargé ou non verrouillé');const first=frame(),oldWindow=first.contentWindow;
+  event(oldWindow);assert(!s.getTechnical().connected.length,'Connexion sans accord');
+  s.source.send('access');await wait(enabled,'Autorisation PC non transmise');
+  event(window);event(oldWindow,'https://invalid.example');assert(!s.getTechnical().connected.length,'Message étranger accepté');
+  let d=doc(),a=s.authorizationFor('pc01');
+  d.getElementById('partner').value='000';d.querySelector('.connect').click();assert(d.querySelector('.remote-password').hidden,'Mauvais identifiant accepté');
+  d.getElementById('partner').value=a.partnerId;d.querySelector('.connect').click();assert(!d.querySelector('.remote-password').hidden,'Mot de passe non demandé');
+  d.getElementById('remote-pass').value='000';d.getElementById('remote-confirm').click();assert(d.querySelector('.status').getAttribute('role')==='alert'&&!s.getTechnical().connected.length,'Mauvais mot de passe accepté');
+  d.getElementById('remote-pass').value=a.password;d.getElementById('remote-confirm').click();
+  await wait(()=>s.getTechnical().connected.includes('pc01'),'Connexion PC non établie');assert(!frame(),'Iframe PC non retirée');
+  s.selectDevice('srv-dhcp');await wait(locked,'Serveur non verrouillé');event(oldWindow);assert(!s.getTechnical().connected.includes('srv-dhcp'),'Ancienne iframe acceptée');
+  s.source.send('access-server');await wait(enabled,'Autorisation serveur non transmise');d=doc();const b=s.authorizationFor('srv-dhcp');
+  d.getElementById('partner').value=a.partnerId;d.querySelector('.connect').click();assert(d.querySelector('.remote-password').hidden,'Identifiant PC accepté sur serveur');
+  d.getElementById('partner').value=b.partnerId;d.querySelector('.connect').click();d.getElementById('remote-pass').value=b.password;d.getElementById('remote-confirm').click();
+  await wait(()=>s.getTechnical().connected.includes('srv-dhcp'),'Connexion serveur non établie');
+  s.disconnectDevice('srv-dhcp');await wait(enabled,'Reconnexion non disponible');assert(!s.getTechnical().connected.includes('srv-dhcp'),'Session non fermée');
+  assert(doc().getElementById('partner').value===''&&doc().querySelector('.remote-password').hidden,'Formulaire non réinitialisé');
+  s.selectDevice('pc01');assert(!frame()&&s.getTechnical().connected.includes('pc01'),'Session PC perdue');
+ }finally{un();adapter.destroy();s.destroy();host.remove();}
+}]);
+
 globalThis.demoTests=tests;
 if(typeof document!=='undefined'){const run=document.getElementById('run');if(run)run.onclick=async()=>{run.disabled=true;const out=document.getElementById('results');out.replaceChildren();for(const [name,test] of tests){const li=document.createElement('li');try{await test();li.textContent='OK : '+name;}catch(e){li.textContent='ÉCHEC : '+name+' ('+e.message+')';li.className='failure';}out.append(li);}run.disabled=false;};}
 })();
