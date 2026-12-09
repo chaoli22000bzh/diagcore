@@ -1,0 +1,12 @@
+# Banc DiagCore conversationnel V1.0.2
+
+Correction de la V1.0.0 après recette humaine. Organisation de D3-01/D3-02 : prise en main à gauche (2/3), conversation ChatCore à droite (1/3). D3-03 est une structure non opérationnelle sur main. Aucun ticket D3 développé. Aucun raccordement à C2/R2D3. Les artefacts V1.3 et V1.0.0 restent intacts.
+
+- Sélection PC01/SRV-DHCP, connexion simulée explicite, bascule entre sessions, invite de commandes contextualisée et services du serveur. IPv4 du serveur fixe 192.168.1.10 ; jamais APIPA du PC01. Les commandes du serveur ne comptent pas comme contrôles PC01.
+- Contrôles initiaux exécutés une fois via DiagCore lorsque le contrôle existe ; opérations indépendantes avant hypothèse possibles ; résultats externes en phase work par contrat existant. Hypothèses et clôture à gauche, aucune commande ni résultat technique dans ChatCore.
+- Checkpoint mémoire versionné V1.0.1, sessions distantes et équipement sélectionné inclus. Les captures V1.0.0 ne sont pas importées. Aucun stockage persistant. Deux thèmes. Sur smartphone les deux zones sont empilées avec accès rapide.
+- Simulation DHCP de banc uniquement ; pas de bureau complet R2D3. Les deux moteurs candidats sont repris ; les modes historiques restent dans l'API et les tests. La bascule vers la présentation historique a été retirée de l'espace de travail élève pour préserver l'organisation demandée.
+
+## Correction V1.0.2
+
+Composant TeamViewer pédagogique V1 repris à l’identique (blob 4911d4a49b4d12175d2272e4d02acad8ab1ac8cf), hébergé localement en iframe embed=1. Le dialogue fournit des codes fictifs propres à PC01/SRV-DHCP. La demande au client autorise l’iframe ; seul l’événement connecté issu de l’iframe active, avec l’origine attendue et l’autorisation du scénario, ouvre le bureau. Aucun bouton d’ouverture directe. Une nouvelle iframe est créée à la déconnexion ou au changement de cible non connectée pour éviter toute réutilisation d’une validation précédente. Les sessions authentifiées sont conservées lors des bascules et dans le checkpoint mémoire. Les captures V1.0.1 sont refusées. Cette simulation ne constitue pas un dispositif de sécurité réel. L’apparence historique de TeamViewer est inchangée, y compris dans le thème sombre du banc. Aucun bureau, commande ou application technique redéveloppé ; intégration native à R2D3 réservée au spécialiste. Les bandeaux hôtes sont réduits à un titre compact et une ligne de sélection des équipements. Le ticket D3 reste hors périmètre.
